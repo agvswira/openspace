@@ -135,7 +135,7 @@ Keadaan khusus (data kosong, memuat, gagal, tanpa izin, dan tindakan yang ditola
 | Izin role berupa daftar centang                                 | Halaman Roles dengan pola daftar dan detail, ditambah dialog Compare roles yang hanya-baca |
 | Belum ada gaya visual                                           | Sistem desain yang dipakai ulang di semua layar, termasuk tata letak ponsel                |
 
-Halaman Roles sengaja tidak memakai tabel izin dengan semua role sebagai kolom. Tabel seperti itu sulit dibaca dan rawan salah ubah ketika jumlah role bertambah.
+Halaman Roles sengaja tidak memakai tabel izin dengan semua role sebagai kolom. Tabel seperti itu sulit dibaca dan rawan salah ubah ketika jumlah role bertambah. Selain itu, perancangan antarmuka menerapkan prinsip *user familiarity*, konsistensi, *recoverability* (tombol Undo saat menghapus tugas dan dialog konfirmasi untuk aksi berisiko), penggunaan warna secara konservatif (token warna terbatas dengan ikon dan teks agar status tidak bergantung pada warna saja), serta kombinasi gaya interaksi: *direct manipulation* (seret bar dan tarik prasyarat di Timeline), *menu selection* (sidebar, menu klik kanan, filter), dan *form fill-in* (formulir tugas, rapat, dan role).
 
 **Tahap 3: implementasi.** Kode mengikuti prototipe secara langsung. Komentar di komponen menyebut frame acuannya, misalnya navigasi bawah ponsel di [`AppLayout.jsx`](frontend/src/components/layout/AppLayout.jsx) dan menu tekan lama di [`ContextMenu.jsx`](frontend/src/components/ui/ContextMenu.jsx). Data contoh di [`seed.js`](backend/prisma/seed.js) juga memakai isi prototipe: proyek "Penyelenggaraan kegiatan", tugas, rapat, dan anggotanya.
 
@@ -214,6 +214,8 @@ flowchart LR
 
 Skema database berubah lewat lima migrasi bertahap di [`backend/prisma/migrations`](backend/prisma/migrations): `init`, `user_avatar`, `project_icon`, `task_review`, dan `meeting_attendance`. Lingkungan deploy juga pernah berubah dari rencana Render ke Vercel tanpa mengubah perilaku aplikasi (risiko T1 di [5.8](#58-manajemen-proyek-dan-risiko)). Proyek yang tidak dipakai lagi bisa diarsipkan menjadi hanya-baca sebelum dihapus, dan penghapusan membersihkan data turunannya dengan urutan yang menjaga relasi.
 
+**Software reuse dan spesifikasi kontrak.** Pengembangan memanfaatkan *software reuse* pada tiga tingkat: *application frameworks* (React, Express, Prisma ORM), *component and function reuse* (komponen UI di [`frontend/src/components/ui`](frontend/src/components/ui) serta fungsi murni di [`taskRules.js`](backend/src/lib/taskRules.js) dan middleware di [`access.js`](backend/src/middleware/access.js)), serta *library/service reuse* (TanStack Query, Zod, bcryptjs, Nodemailer, Neon, Vercel). Openspace tidak menggunakan spesifikasi formal matematis (seperti notasi aljabar atau Z); sebagai gantinya, kontrak data dan validasi input ditegakkan secara terstruktur lewat skema Zod dan skema relasional Prisma.
+
 ### 5.5 Kualitas yang dijaga
 
 | Kualitas                | Penerapan                                                                                                                                                                                                                                                                                                                                                                                                                       |
@@ -229,7 +231,9 @@ Tiga hal lain ikut menentukan cara kerja tim:
 - **Pengiriman cepat:** setiap fitur dikirim lewat branch kecil dan Pull Request. Merge ke `main` langsung memicu deploy production di Vercel.
 - **Bisa dipercaya:** izin selalu diperiksa di backend; antarmuka hanya menonaktifkan tombol. Mematikan JavaScript atau memanggil API langsung tidak memberi akses tambahan.
 
-### 5.6 Pengujian
+### 5.6 Pengujian (Verification dan Validation)
+
+Pemeriksaan mutu memisahkan **verifikasi statis** (review Pull Request sebagai *inspection* dan analisis statis melalui ESLint serta Prettier) dengan **verifikasi dinamis** yang dijalankan terhadap program (*validation testing* dan *defect testing* pada tingkat unit, sistem, dan penerimaan):
 
 | Tingkat             | Penerapan                                                                                                                                                                     | Status                                                                             |
 | ------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------- |
@@ -436,6 +440,7 @@ Alur kerja tim, format commit, dan pembagian file ada di [`CONTRIBUTING.md`](CON
 - **Library:** React, React Router, TanStack Query, Axios, Vite, Express, Zod, jsonwebtoken, cors, dan embedded-postgres (MIT); Prisma (Apache-2.0); bcryptjs (BSD-3-Clause); dotenv (BSD-2-Clause); Nodemailer (MIT-0); Lucide icons (ISC).
 - **Font:** Geist dan Geist Mono dari Google Fonts (SIL Open Font License).
 - **Infrastruktur:** Vercel, Neon Postgres.
+- **Rujukan teori RPL:** I. Sommerville, *Software Engineering*, 7th ed., Addison-Wesley, 2004 (materi perkuliahan Rekayasa Perangkat Lunak bab 1 sampai 12).
 - **Data contoh:** proyek "Penyelenggaraan kegiatan" dan tokohnya dibuat tim untuk demo.
 
 ## 11. Keterbatasan
