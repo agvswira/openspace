@@ -1,7 +1,7 @@
 <div align="center">
   <img width="96" src="frontend/public/logo.png" alt="Logo Openspace: lingkaran biru dengan lengkung putih">
   <h1>Openspace</h1>
-  <p><strong>Satu ruang kerja untuk proyek kelompok. Tugas yang saling bergantung terlihat di Timeline, keputusan rapat langsung menjadi tugas, dan setiap anggota hanya bisa mengubah yang memang menjadi tanggung jawabnya.</strong></p>
+  <p><strong>Satu ruang kerja untuk proyek kelompok. Tugas yang saling bergantung terlihat di Timeline, penyelesaian tugas melewati review Owner, kehadiran rapat dan kontribusi anggota terpantau di Overview, dan setiap anggota hanya bisa mengubah yang menjadi tanggung jawabnya.</strong></p>
   <p>
     <a href="https://openspace-pm.vercel.app"><strong>Live App</strong></a>
     &nbsp;|&nbsp;
@@ -22,11 +22,11 @@
   </p>
 </div>
 
-<img src="docs/readme/overview.png" alt="Dashboard Overview proyek Penyelenggaraan kegiatan: jumlah tugas per status, tugas terlambat dan terhambat, milestone berikutnya, daftar tugas yang perlu perhatian, dan beban kerja tiap anggota" width="100%">
+<img src="docs/readme/overview.png" alt="Dashboard Overview proyek Penyelenggaraan kegiatan: grafik donut status tugas termasuk In review, tugas terlambat dan terhambat, milestone berikutnya, daftar tugas yang perlu perhatian, dan panel Team progress & contribution per anggota" width="100%">
 
-| Prasyarat yang tidak bisa berputar                                                                                                                                                                | Rapat yang menjadi pekerjaan                                                                                                                                                                        | Izin per proyek                                                                                                                                                                    | Satu data, empat tampilan                                                                                                        |
-| ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------- |
-| Tugas bisa menunggu tugas lain. Hubungan yang membentuk siklus ditolak lewat penelusuran [DFS](backend/src/lib/taskRules.js), dan tugas yang masih menunggu tidak bisa dimulai atau diselesaikan. | Action item rapat dijadikan tugas dalam [satu transaksi](backend/src/routes/planning.routes.js). Satu action item paling banyak menghasilkan satu tugas, dan tugasnya tetap menunjuk ke rapat asal. | Owner menyusun custom role dari 7 izin. Setiap request diperiksa [middleware akses](backend/src/middleware/access.js); pengguna yang bukan anggota mendapat 404, bukan isi proyek. | Board, List, Calendar, dan Timeline membaca cache yang sama, jadi perubahan di satu tampilan langsung terlihat di tampilan lain. |
+| Prasyarat yang tidak bisa berputar                                                                                                                                                                | Review Owner dan kehadiran rapat                                                                                                                                                                     | Izin per proyek                                                                                                                                                                    | Satu data, empat tampilan                                                                                                        |
+| ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------- |
+| Tugas bisa menunggu tugas lain. Hubungan yang membentuk siklus ditolak lewat penelusuran [DFS](backend/src/lib/taskRules.js), dan tugas yang masih menunggu tidak bisa dimulai atau diselesaikan. | Hanya Owner yang boleh menandai tugas Done; anggota lain mengirim tugas ke In review untuk disetujui atau dikembalikan dengan catatan revisi ([tasks.routes.js](backend/src/routes/tasks.routes.js)). Halaman Rapat mencatat peserta dan kehadiran (`PRESENT`, `LATE`, `EXCUSED`, `ABSENT`). | Owner menyusun custom role dari 7 izin. Setiap request diperiksa [middleware akses](backend/src/middleware/access.js); pengguna yang bukan anggota mendapat 404, bukan isi proyek. | Board, List, Calendar, dan Timeline membaca cache yang sama, jadi perubahan di satu tampilan langsung terlihat di tampilan lain. |
 
 Capstone Project mata kuliah **Rekayasa Perangkat Lunak**, Kelompok 3, Program Studi Informatika, Universitas Udayana. Aplikasi berjalan di **https://openspace-pm.vercel.app**.
 
@@ -34,16 +34,16 @@ Capstone Project mata kuliah **Rekayasa Perangkat Lunak**, Kelompok 3, Program S
 
 Openspace adalah aplikasi web manajemen proyek untuk tim kecil: kelompok tugas kuliah, panitia kegiatan, atau tim kerja. Pengguna membuat workspace untuk timnya, lalu setiap proyek berisi anggota, tugas, prasyarat tugas, rapat, milestone, komentar, dan link hasil kerja.
 
-Owner mengundang anggota lewat email dan memberi mereka role. Tugas bisa dilihat sebagai Board, List, Calendar, atau Timeline. Timeline menggambar garis ketergantungan, sehingga tugas yang terhambat langsung terlihat beserta penyebabnya. Dashboard Overview merangkum progres, keterlambatan, milestone berikutnya, dan beban kerja per anggota.
+Owner mengundang anggota lewat email di halaman Members dan memberi mereka role. Tugas bisa dilihat sebagai Board, List, Calendar, atau Timeline. Timeline menggambar garis ketergantungan, sehingga tugas yang terhambat langsung terlihat beserta penyebabnya. Dashboard Overview merangkum progres (termasuk grafik donut status To do, In progress, In review, dan Done), keterlambatan, milestone berikutnya, serta panel Team progress & contribution per anggota termasuk statistik kehadiran rapat.
 
 ## 2. Masalah
 
 Pekerjaan kelompok hampir selalu dibagi ke beberapa orang, saling bergantung, dan punya tenggat. Dari kajian pustaka di laporan dan pengalaman kelompok sendiri, ada empat celah yang sering muncul:
 
 - **Ketergantungan tidak terlihat.** Materi baru bisa dicetak setelah desainnya disetujui. Kalau hubungan ini tidak dicatat, keterlambatan satu tugas merambat ke tugas lain tanpa disadari.
-- **Keputusan rapat tidak menjadi pekerjaan.** Notulen dan daftar tugas disimpan terpisah, jadi tindak lanjut harus disalin ulang dan hubungannya dengan rapat hilang.
-- **Beban kerja sulit dipantau.** Daftar deadline tidak memperlihatkan siapa yang memegang terlalu banyak tugas di minggu tertentu.
-- **Hak akses tidak sesuai tanggung jawab.** Tanpa role, semua orang bisa mengubah apa saja, atau sebaliknya ketua harus mengerjakan semua perubahan sendiri.
+- **Catatan rapat, kehadiran, dan tindak lanjut terpisah.** Notulen dan daftar hadir rapat sering tersebar, sehingga keikutsertaan anggota dan kesepakatan rapat sulit ditelusuri kembali.
+- **Beban kerja dan kontribusi sulit dipantau.** Daftar deadline tidak memperlihatkan siapa yang memegang terlalu banyak tugas, siapa yang hadir di rapat, atau tugas mana yang menunggu persetujuan.
+- **Hak akses tidak sesuai tanggung jawab.** Tanpa role dan mekanisme review, semua orang bisa mengubah status selesai sesuka hati, atau sebaliknya ketua harus mengerjakan semua perubahan sendiri.
 
 ## 3. Fitur
 
@@ -51,11 +51,11 @@ Pekerjaan kelompok hampir selalu dibagi ke beberapa orang, saling bergantung, da
 
 - **Akun dan workspace:** daftar sekaligus membuat workspace, login, reset password lewat email, profil dan preferensi notifikasi.
 - **Proyek:** buat, ubah, urutkan, arsipkan (hanya-baca), hapus, dan alihkan kepemilikan.
-- **Anggota dan role:** undangan email dengan role tujuan, kirim ulang dan batalkan undangan, ubah role, keluarkan anggota setelah tugas terbukanya dialihkan. Role bawaan Owner dan Member, ditambah custom role yang bisa dibuat, diubah, diduplikasi, dibandingkan, dan dihapus.
-- **Tugas:** beberapa penanggung jawab, tanggal mulai, deadline, prioritas, status, milestone, komentar, dan link hasil kerja.
+- **Anggota dan role:** undangan email dengan role tujuan di halaman Members, kirim ulang dan batalkan undangan, ubah role, keluarkan anggota setelah tugas terbukanya dialihkan. Role bawaan Owner dan Member, ditambah custom role yang bisa dibuat, diubah, diduplikasi, dibandingkan, dan dihapus.
+- **Tugas dan review Owner:** beberapa penanggung jawab, tanggal mulai, deadline, prioritas, status (To do, In progress, In review, Done), milestone, komentar, dan link hasil kerja. Anggota selain Owner mengirim tugas ke In review (memicu notifikasi "Minta review" ke Owner); hanya Owner yang dapat menyetujui menjadi Done, mengembalikan ke In progress dengan catatan revisi, atau membuka kembali tugas Done.
 - **Prasyarat:** penanda "terhambat", garis ketergantungan di Timeline, dan penolakan hubungan ke diri sendiri, duplikat, lintas proyek, maupun yang membentuk siklus.
-- **Rapat:** waktu, lokasi, peserta, catatan, dan action item yang bisa dijadikan tugas.
-- **Milestone, Overview, My tasks, pencarian, filter, dan notifikasi** (penugasan, komentar, pengingat deadline H-1, undangan).
+- **Rapat dan kehadiran:** waktu, lokasi, peserta, catatan rapat, serta pencatatan status kehadiran per peserta (`PRESENT`, `LATE`, `EXCUSED`, `ABSENT`) yang tetap tersimpan saat daftar peserta diperbarui.
+- **Milestone, Overview, My tasks, pencarian, filter (`TaskFilterBar`), dan notifikasi** (penugasan, permintaan review, hasil review, komentar, pengingat deadline H-1, undangan). Overview dilengkapi grafik donut per status dan panel *Team progress & contribution* yang merangkum progres tugas dan kehadiran rapat tiap anggota.
 
 **Penyempurnaan antarmuka:**
 
@@ -70,23 +70,23 @@ Semua gambar diambil dari data contoh proyek "Penyelenggaraan kegiatan" yang dib
 
 ### Empat tampilan tugas
 
-| Board                                                                                                                                            | List                                                                                                                                                                           |
-| ------------------------------------------------------------------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| <img src="docs/readme/board.png" alt="Board dengan kolom To do, In progress, dan Done; kartu Pencetakan materi menunggu Persetujuan desain">     | <img src="docs/readme/list.png" alt="List tugas dikelompokkan per status dengan kolom penanggung jawab, deadline, prioritas, dan milestone">                                   |
-| Kartu per status. Kartu yang terhambat menyebut tugas yang ditunggunya, dan tugas yang lewat deadline diberi label Overdue.                      | Tabel per kelompok status dengan kolom yang bisa diatur, pilihan banyak tugas, dan ganti judul langsung.                                                                       |
-| **Calendar**                                                                                                                                     | **Timeline**                                                                                                                                                                   |
-| <img src="docs/readme/calendar.png" alt="Calendar bulan November berisi tugas, rapat, dan milestone, dengan panel Upcoming tujuh hari ke depan"> | <img src="docs/readme/timeline.png" alt="Timeline berisi bar tugas dari tanggal mulai sampai deadline, dengan garis putus-putus dari Persetujuan desain ke Pencetakan materi"> |
-| Tugas, rapat, dan milestone pada tanggalnya, ditambah daftar tujuh hari ke depan.                                                                | Bar dari tanggal mulai sampai deadline. Garis putus-putus adalah prasyarat; bar bisa diseret untuk mengubah jadwal.                                                            |
+| Board                                                                                                                                                         | List                                                                                                                                                                           |
+| ------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| <img src="docs/readme/board.png" alt="Board dengan kolom To do, In progress, In review, dan Done; kartu Pencetakan materi menunggu Persetujuan desain">       | <img src="docs/readme/list.png" alt="List tugas dikelompokkan per status dengan kolom penanggung jawab, deadline, prioritas, dan milestone">                                   |
+| Kartu per status (termasuk In review untuk pemeriksaan Owner). Kartu terhambat menyebut tugas yang ditunggunya, dan tugas lewat deadline diberi label Overdue. | Tabel per kelompok status dengan kolom yang bisa diatur, pilihan banyak tugas, filter (`TaskFilterBar`), dan ganti judul langsung.                                             |
+| **Calendar**                                                                                                                                                  | **Timeline**                                                                                                                                                                   |
+| <img src="docs/readme/calendar.png" alt="Calendar bulan Desember berisi tugas, rapat, dan milestone, dengan panel Upcoming tujuh hari ke depan">              | <img src="docs/readme/timeline.png" alt="Timeline berisi bar tugas dari tanggal mulai sampai deadline, dengan garis putus-putus dari Persetujuan desain ke Pencetakan materi"> |
+| Tugas, rapat, dan milestone pada tanggalnya, ditambah daftar tujuh hari ke depan.                                                                             | Bar dari tanggal mulai sampai deadline. Garis putus-putus adalah prasyarat; bar bisa diseret untuk mengubah jadwal.                                                            |
 
 ### Detail tugas, rapat, dan milestone
 
-| Detail tugas                                                                                                                 | Rapat                                                                                                                                                        |
-| ---------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| <img src="docs/readme/detail.png" alt="Panel detail tugas Pencetakan materi berstatus Blocked, menunggu Persetujuan desain"> | <img src="docs/readme/meetings.png" alt="Halaman Meetings: rapat Perencanaan kegiatan dengan peserta, catatan, dan dua action item beserta status tugasnya"> |
-| Panel di sisi kanan: status, penanggung jawab, tanggal, prioritas, milestone, rapat asal, prasyarat, komentar, dan link.     | Peserta, catatan, dan action item. Action item yang sudah menjadi tugas menampilkan status tugas itu.                                                        |
-| **Milestone**                                                                                                                | **Anggota**                                                                                                                                                  |
-| <img src="docs/readme/milestones.png" alt="Halaman Milestones dengan milestone aktif dan akan datang beserta progresnya">    | <img src="docs/readme/members.png" alt="Halaman Members dengan anggota, role, jumlah tugas terbuka, dan status online">                                      |
-| Target proyek dengan penanggung jawab, deadline, dan progres dari tugas di dalamnya.                                         | Anggota, role, jumlah tugas terbuka, dan undangan yang masih tertunda.                                                                                       |
+| Detail tugas                                                                                                                 | Rapat                                                                                                                                                                   |
+| ---------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| <img src="docs/readme/detail.png" alt="Panel detail tugas Pencetakan materi berstatus Blocked, menunggu Persetujuan desain"> | <img src="docs/readme/meetings.png" alt="Halaman Meetings: rapat dengan daftar peserta, pencatatan status kehadiran (Hadir, Terlambat, Izin, Tidak hadir), dan catatan"> |
+| Panel di sisi kanan: status, kontrol review Owner, penanggung jawab, tanggal, prioritas, milestone, prasyarat, komentar, dan link. | Daftar rapat di kiri, detail di kanan: waktu, lokasi, peserta beserta status kehadiran masing-masing, dan catatan rapat.                                              |
+| **Milestone**                                                                                                                | **Anggota**                                                                                                                                                             |
+| <img src="docs/readme/milestones.png" alt="Halaman Milestones dengan milestone aktif dan akan datang beserta progresnya">    | <img src="docs/readme/members.png" alt="Halaman Members dengan anggota, role, jumlah tugas terbuka, tombol Invite, dan status online">                                  |
+| Target proyek dengan penanggung jawab, deadline, dan progres dari tugas di dalamnya.                                         | Anggota, role, jumlah tugas terbuka, tombol undang anggota (Invite), dan undangan yang masih tertunda.                                                                  |
 
 ### Role, tema gelap, dan ponsel
 
@@ -97,6 +97,12 @@ Semua gambar diambil dari data contoh proyek "Penyelenggaraan kegiatan" yang dib
 | **Overview di ponsel**                                                                                                                                   | **Board di ponsel**                                                                                                        |
 | <img src="docs/readme/ponsel-overview.png" width="70%" alt="Overview di layar ponsel">                                                                   | <img src="docs/readme/ponsel-board.png" width="70%" alt="Board di layar ponsel dengan navigasi bawah">                     |
 | Kartu ringkasan menjadi grid dua kolom, tab proyek bisa digeser di atas, dan navigasi utama pindah ke bawah layar.                                       | Kolom Board digeser ke samping, tombol + mengambang untuk tugas baru, dan navigasi Home, My tasks, Search, Inbox, Account. |
+
+### Landing page
+
+<img src="docs/readme/landing.png" alt="Halaman Landing Openspace pada rute /welcome dengan ringkasan fitur dan demo baca-saja" width="100%">
+
+Pengunjung yang belum login melihat halaman landing (juga dapat diakses melalui `/welcome`) berisi ringkasan fitur utama dan pratinjau aplikasi dalam mode baca-saja sebelum masuk atau mendaftar.
 
 ## 5. Cara Openspace dibangun
 
@@ -135,14 +141,14 @@ Halaman Roles sengaja tidak memakai tabel izin dengan semua role sebagai kolom. 
 
 | Wireframe                                                                                                                                                                                               | Aplikasi jadi                                                                                                                                                  |
 | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| <img src="docs/readme/figma/wireframe-dashboard.png" alt="Wireframe Dashboard proyek: empat kartu angka, progres proyek, tugas yang perlu ditindaklanjuti, dan milestone">                              | <img src="docs/readme/overview.png" alt="Overview Openspace: kartu angka, status tugas, milestone berikutnya, tugas perlu perhatian, dan beban kerja anggota"> |
-| Dashboard: empat kartu angka, progres, tugas yang perlu ditindaklanjuti, dan satu milestone.                                                                                                            | Overview: kartu angka yang sama, ditambah beban kerja per anggota dan rincian milestone.                                                                       |
-| <img src="docs/readme/figma/wireframe-kanban.png" alt="Wireframe Kanban dengan kolom To Do, In Progress, dan Done">                                                                                     | <img src="docs/readme/board.png" alt="Board Openspace dengan kolom To do, In progress, dan Done">                                                              |
-| Kanban dengan tombol Kanban, Daftar, dan Filter anggota.                                                                                                                                                | Board dengan empat tab tampilan, pencarian, filter, dan tambah cepat.                                                                                          |
-| <img src="docs/readme/figma/wireframe-detail-tugas.png" alt="Wireframe detail tugas Pencetakan materi: kotak Terhambat, penanggung jawab, prasyarat, rapat asal, dan tombol Mulai tugas yang nonaktif"> | <img src="docs/readme/detail.png" alt="Panel detail tugas Pencetakan materi berstatus Blocked">                                                                |
-| Detail tugas sebagai halaman penuh, dengan penanda terhambat dan rapat asal.                                                                                                                            | Detail tugas sebagai panel di kanan, jadi konteks halaman tetap terlihat.                                                                                      |
-| <img src="docs/readme/figma/wireframe-rapat.png" alt="Wireframe rapat perencanaan: tanggal, peserta, catatan, dan dua action item dengan tombol Buka tugas dan Buat tugas">                             | <img src="docs/readme/meetings.png" alt="Halaman Meetings Openspace dengan daftar rapat dan detail rapat terpilih">                                            |
-| Satu rapat dengan action item yang sudah atau belum menjadi tugas.                                                                                                                                      | Daftar rapat di kiri dan detail di kanan; action item menampilkan status tugasnya.                                                                             |
+| <img src="docs/readme/figma/wireframe-dashboard.png" alt="Wireframe Dashboard proyek: empat kartu angka, progres proyek, tugas yang perlu ditindaklanjuti, dan milestone">                              | <img src="docs/readme/overview.png" alt="Overview Openspace: kartu angka, grafik donut status tugas, milestone berikutnya, tugas perlu perhatian, dan panel Team progress & contribution"> |
+| Dashboard: empat kartu angka, progres, tugas yang perlu ditindaklanjuti, dan satu milestone.                                                                                                            | Overview: kartu angka yang sama, ditambah grafik donut status (termasuk In review), panel kontribusi dan kehadiran per anggota, serta rincian milestone.                                   |
+| <img src="docs/readme/figma/wireframe-kanban.png" alt="Wireframe Kanban dengan kolom To Do, In Progress, dan Done">                                                                                     | <img src="docs/readme/board.png" alt="Board Openspace dengan kolom To do, In progress, In review, dan Done">                                                                               |
+| Kanban dengan tombol Kanban, Daftar, dan Filter anggota.                                                                                                                                                | Board dengan empat kolom (termasuk In review), empat tab tampilan, pencarian, filter (`TaskFilterBar`), dan tambah cepat.                                                                  |
+| <img src="docs/readme/figma/wireframe-detail-tugas.png" alt="Wireframe detail tugas Pencetakan materi: kotak Terhambat, penanggung jawab, prasyarat, rapat asal, dan tombol Mulai tugas yang nonaktif"> | <img src="docs/readme/detail.png" alt="Panel detail tugas Pencetakan materi berstatus Blocked">                                                                                            |
+| Detail tugas sebagai halaman penuh, dengan penanda terhambat dan rapat asal.                                                                                                                            | Detail tugas sebagai panel di kanan, dengan penanda terhambat dan alur review Owner, sehingga konteks halaman tetap terlihat.                                                              |
+| <img src="docs/readme/figma/wireframe-rapat.png" alt="Wireframe rapat perencanaan: tanggal, peserta, catatan, dan dua action item dengan tombol Buka tugas dan Buat tugas">                             | <img src="docs/readme/meetings.png" alt="Halaman Meetings Openspace dengan daftar rapat, detail rapat terpilih, dan status kehadiran peserta">                                             |
+| Satu rapat dengan daftar peserta dan tindak lanjut.                                                                                                                                                     | Daftar rapat di kiri dan detail di kanan; menampilkan peserta, pencatatan kehadiran per peserta, serta catatan rapat.                                                                      |
 
 ### 5.2 Pengembangan bertahap
 
@@ -154,6 +160,8 @@ Setelah prototipe disepakati, sistem dikirim dalam beberapa inkremen. Fitur deng
 | 2. Antarmuka       | #7 sampai #16  | Setup Vite, komponen UI, layout dan routing, halaman auth, empat tampilan tugas, Overview, Milestones, Meetings, Members, Roles         |
 | 3. Siap production | #17 sampai #22 | Pengamanan akun (pembatasan login, password untuk ganti email), deploy backend dan frontend di Vercel, rilis ke `main`                  |
 | 4. Penyempurnaan   | #23 sampai #27 | Dark mode, menu klik kanan, Timeline interaktif, tampilan ponsel, transisi, 43 uji unit, README                                         |
+| 5. Landing & web   | #28 sampai #30 | Halaman landing (`/welcome`) dengan mode demo baca-saja, perbaikan mobile, aksesibilitas, dan security headers                           |
+| 6. Review & hadir  | rilis `main`   | Alur review tugas oleh Owner (`IN_REVIEW`), pencatatan kehadiran rapat, panel *Team progress & contribution*, dan `TaskFilterBar`        |
 
 Setiap inkremen melewati Pull Request ke `develop`, lalu dirilis ke `main`. Riwayatnya bisa ditelusuri di tab [Pull requests](https://github.com/agvswira/openspace/pulls?q=is%3Apr+is%3Amerged).
 
@@ -172,7 +180,7 @@ Openspace baru berguna ketika aplikasi, orang (Owner, Koordinator, Member), dan 
 | ---------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | Fungsi                       | Mengelola proyek, anggota, tugas, prasyarat, rapat, milestone, dan notifikasi                                                                                                         |
 | Sifat sistem                 | Password di-hash, token sekali pakai, status tidak dibedakan hanya dengan warna, empat tampilan membaca data yang sama                                                                |
-| Hal yang tidak boleh terjadi | Pengguna melihat proyek yang bukan miliknya. Member mengubah tugas orang lain. Prasyarat membentuk siklus. Satu action item menghasilkan dua tugas. Role yang masih dipakai terhapus. |
+| Hal yang tidak boleh terjadi | Pengguna melihat proyek yang bukan miliknya. Member mengubah tugas orang lain atau langsung menandai Done. Non-owner mereview atau membuka kembali tugas Done. Prasyarat membentuk siklus. Kehadiran dicatat untuk non-peserta. Role yang masih dipakai terhapus. |
 
 Sifat seperti keamanan tidak dimiliki satu komponen saja. Keamanan Openspace muncul dari gabungan middleware akses, constraint unik di database (misalnya satu anggota hanya punya satu role per proyek), validasi input, dan antarmuka yang menonaktifkan aksi terlarang. Karena itu sifat ini diuji setelah semua bagian terhubung: pengujian API dengan empat role dijalankan terhadap aplikasi yang berjalan, bukan per fungsi.
 
@@ -204,7 +212,7 @@ flowchart LR
 | Struktur data  | 19 model di [`schema.prisma`](backend/prisma/schema.prisma)                                                                                                                                |
 | Algoritma      | Deteksi siklus prasyarat dengan DFS ([`findCyclePath`](backend/src/lib/taskRules.js)); progres dihitung dari jumlah tugas Done dibagi seluruh tugas                                        |
 
-Skema database berubah lewat migrasi bertahap di [`backend/prisma/migrations`](backend/prisma/migrations) (init, lalu avatar pengguna, lalu ikon proyek). Lingkungan deploy juga pernah berubah dari rencana Render ke Vercel tanpa mengubah perilaku aplikasi (risiko T1 di [5.8](#58-manajemen-proyek-dan-risiko)). Proyek yang tidak dipakai lagi bisa diarsipkan menjadi hanya-baca sebelum dihapus, dan penghapusan membersihkan data turunannya dengan urutan yang menjaga relasi.
+Skema database berubah lewat lima migrasi bertahap di [`backend/prisma/migrations`](backend/prisma/migrations): `init`, `user_avatar`, `project_icon`, `task_review`, dan `meeting_attendance`. Lingkungan deploy juga pernah berubah dari rencana Render ke Vercel tanpa mengubah perilaku aplikasi (risiko T1 di [5.8](#58-manajemen-proyek-dan-risiko)). Proyek yang tidak dipakai lagi bisa diarsipkan menjadi hanya-baca sebelum dihapus, dan penghapusan membersihkan data turunannya dengan urutan yang menjaga relasi.
 
 ### 5.5 Kualitas yang dijaga
 
@@ -227,7 +235,7 @@ Tiga hal lain ikut menentukan cara kerja tim:
 | ------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------- |
 | Unit                | 43 uji unit dengan `node:test`: aturan tugas, katalog izin, serializer (termasuk memastikan `passwordHash` tidak bocor), dan logika seret Timeline. Jalankan `npm test`.      | 43 lulus                                                                           |
 | Sistem              | Uji API terhadap aplikasi yang berjalan dengan empat role, 21 skenario black-box di browser, dan simulasi production (database kosong, `NODE_ENV=production`) sebelum deploy. | Lulus, rinciannya di [dokumen pengembangan lanjutan](docs/Penerapan-Materi-RPL.md) |
-| Penerimaan pengguna | User Acceptance Testing bersama calon pengguna.                                                                                                                               | Direncanakan                                                                       |
+| Penerimaan          | 14 test case penerimaan (86 langkah) terhadap REST API dengan empat role (Owner, Koordinator, Member, Pelaksana), menggantikan UAT bersama calon pengguna. | 86/86 lulus                                                                        |
 
 Sebelum setiap Pull Request, `npm run lint`, `npm run format:check`, `npm test`, dan `npm run build` dijalankan.
 
@@ -263,9 +271,9 @@ Manajemen proyek muncul dua kali: sebagai **fitur** Openspace dan sebagai **cara
 | Titik pencapaian yang bisa dinilai  | Halaman Milestones dengan deadline, penanggung jawab, dan progres              |
 | Jadwal visual                       | Timeline: setiap tugas digambar sebagai bar dari tanggal mulai sampai deadline |
 | Urutan dan ketergantungan pekerjaan | Prasyarat tugas dengan garis putus-putus di Timeline dan penanda "terhambat"   |
-| Pembagian beban kerja               | Kartu _Workload by assignee_ di Overview                                       |
-| Pemantauan progres                  | Overview: progres, tugas terlambat, terhambat, dan perlu perhatian             |
-| Rapat kemajuan                      | Halaman Meetings dengan action item yang menjadi tugas                         |
+| Pembagian beban kerja               | Panel _Team progress & contribution_ di Overview (progres tugas dan kehadiran rapat per anggota) |
+| Pemantauan progres                  | Overview: grafik donut status (termasuk In review), progres, tugas terlambat, terhambat, dan perlu perhatian |
+| Rapat kemajuan                      | Halaman Meetings dengan daftar peserta, pencatatan kehadiran (`PRESENT`, `LATE`, `EXCUSED`, `ABSENT`), dan catatan rapat |
 | Penempatan orang                    | Owner memilih anggota dan menetapkan role sesuai tanggung jawab                |
 
 **Rencana proyek tim:**
@@ -437,4 +445,4 @@ Alur kerja tim, format commit, dan pembagian file ada di [`CONTRIBUTING.md`](CON
 - **Sesi lama tetap berlaku sampai 7 hari** setelah password direset.
 - **Layanan gratis:** Gmail SMTP dibatasi sekitar 500 email per hari dan kadang masuk folder Spam; database Neon tidur saat lama tidak dipakai.
 - **Bundle JavaScript frontend** masih satu berkas di atas 500 kB; halaman belum dipecah dengan _lazy loading_.
-- **User Acceptance Testing** belum dilaksanakan.
+- **User Acceptance Testing bersama calon pengguna** belum dilaksanakan; pengujian penerimaan dijalankan melalui 14 test case otomatis (86 langkah) terhadap REST API dengan empat role.
